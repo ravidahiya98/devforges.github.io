@@ -1,184 +1,136 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowUpRight, X } from 'lucide-react';
 import { projects } from '../data/portfolio';
-import { ExternalLink, Code, X } from 'lucide-react';
+import type { Project } from '../types';
+import { InkHeading, Seal } from './ink/Brush';
 
-const ProjectModal: React.FC<{
-  project: typeof projects[0] | null;
-  isOpen: boolean;
-  onClose: () => void;
-}> = ({ project, isOpen, onClose }) => {
-  if (!isOpen || !project) return null;
+const tilts = [-1.6, 1.1, -0.6, 1.5, -1.1];
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex justify-between items-start mb-6">
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                {project.title}
-              </h3>
-              <p className="text-teal-600 dark:text-teal-400 font-semibold">
-                Client: {project.client}
-              </p>
-            </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-colors"
-            >
-              <X className="h-6 w-6 text-gray-600 dark:text-gray-400" />
-            </button>
-          </div>
+const ProjectModal: React.FC<{ project: Project | null; onClose: () => void }> = ({ project, onClose }) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-          <div className="space-y-6">
-            <div>
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                Description
-              </h4>
-              <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                {project.description}
-              </p>
-            </div>
+  useEffect(() => {
+    if (!project) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [project, onClose]);
 
-            <div>
-              <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                Technologies Used
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 bg-gradient-to-r from-teal-500 to-blue-500 text-white text-sm rounded-full"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
+  if (!project) return null;
 
-            {project.impact && (
-              <div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  Impact
-                </h4>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                  {project.impact}
-                </p>
-              </div>
-            )}
+  // Portal: the scroll track is transformed, which would trap position:fixed.
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-title"
+        onClick={(e) => e.stopPropagation()}
+        className="slip relative max-h-[88vh] w-full max-w-2xl overflow-y-auto px-8 py-7"
+        style={{ backgroundImage: 'var(--tex-grain)' }}
+      >
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          className="absolute right-4 top-4 rounded-full p-2 text-ink-soft transition-colors hover:text-vermilion"
+          aria-label="Close"
+        >
+          <X className="h-5 w-5" />
+        </button>
 
-            {project.features && (
-              <div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                  Key Features
-                </h4>
-                <ul className="space-y-2">
-                  {project.features.map((feature, index) => (
-                    <li key={index} className="flex items-start space-x-2">
-                      <span className="w-2 h-2 bg-teal-500 rounded-full mt-2 flex-shrink-0"></span>
-                      <span className="text-gray-600 dark:text-gray-300">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+        <p className="text-xs uppercase tracking-[0.2em] text-gold-dark">{project.client}</p>
+        <h3 id="project-title" className="mb-4 mt-1 pr-10 font-display text-3xl text-ink">
+          {project.title}
+        </h3>
+        <p className="leading-relaxed text-ink-soft">{project.description}</p>
+
+        {project.impact && (
+          <>
+            <h4 className="mb-1 mt-6 font-display text-lg text-vermilion">Impact</h4>
+            <p className="leading-relaxed text-ink-soft">{project.impact}</p>
+          </>
+        )}
+
+        {project.features && (
+          <>
+            <h4 className="mb-2 mt-6 font-display text-lg text-vermilion">Key features</h4>
+            <ul className="space-y-1.5">
+              {project.features.map((f) => (
+                <li key={f} className="flex gap-3 text-ink-soft">
+                  <span className="mt-[10px] h-1.5 w-3 shrink-0 rounded-full bg-ink/70" aria-hidden="true" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <h4 className="mb-2 mt-6 font-display text-lg text-vermilion">Built with</h4>
+        <div className="flex flex-wrap gap-2">
+          {project.technologies.map((t) => (
+            <span key={t} className="border border-ink/30 px-3 py-1 text-sm text-ink">
+              {t}
+            </span>
+          ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
 const Projects: React.FC = () => {
-  const [selectedProject, setSelectedProject] = useState<typeof projects[0] | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const openModal = (project: typeof projects[0]) => {
-    setSelectedProject(project);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setSelectedProject(null);
-    setIsModalOpen(false);
-  };
+  const [selected, setSelected] = useState<Project | null>(null);
+  const close = React.useCallback(() => setSelected(null), []);
 
   return (
-    <section id="projects" className="py-20 bg-white dark:bg-gray-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Featured Projects
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-            Showcasing key projects that demonstrate my expertise in building scalable, high-performance systems.
-          </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-teal-500 to-blue-500 mx-auto mt-4"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="bg-gray-50 dark:bg-gray-900 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden group"
-            >
-              <div className="p-6">
-                {/* Project Header */}
-                <div className="flex justify-between items-start mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-blue-500 rounded-lg flex items-center justify-center">
-                    <Code className="h-6 w-6 text-white" />
-                  </div>
-                  <span className="text-xs font-medium text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded-full">
-                    {project.client}
-                  </span>
-                </div>
-
-                {/* Project Title */}
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-                  {project.title}
-                </h3>
-
-                {/* Project Description */}
-                <p className="text-gray-600 dark:text-gray-300 text-sm leading-relaxed mb-4 line-clamp-3">
-                  {project.description}
-                </p>
-
-                {/* Technologies */}
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.technologies.slice(0, 3).map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs rounded-md border border-gray-200 dark:border-gray-700"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                  {project.technologies.length > 3 && (
-                    <span className="px-2 py-1 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs rounded-md">
-                      +{project.technologies.length - 3}
-                    </span>
-                  )}
-                </div>
-
-                {/* Action Button */}
-                <button
-                  onClick={() => openModal(project)}
-                  className="w-full bg-gradient-to-r from-teal-500 to-blue-500 hover:from-teal-600 hover:to-blue-600 text-white py-3 px-4 rounded-lg font-medium transition-all duration-300 flex items-center justify-center space-x-2 group"
-                >
-                  <ExternalLink className="h-4 w-4 group-hover:rotate-12 transition-transform" />
-                  <span>View Details</span>
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section id="projects" className="panel flex flex-col gap-8 scroll:!w-max scroll:min-w-[var(--panel-w)] scroll:flex-row scroll:items-center scroll:gap-12">
+      <div className="scroll:w-[300px] scroll:shrink-0">
+        <InkHeading kicker="परियोजनाएँ" title="Projects" />
+        <p className="max-w-sm text-sm text-ink-soft" data-reveal="up">
+          A few systems I have designed and shipped. Pick up a slip to read more.
+        </p>
       </div>
 
-      <ProjectModal
-        project={selectedProject}
-        isOpen={isModalOpen}
-        onClose={closeModal}
-      />
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3 scroll:flex scroll:items-center scroll:gap-10">
+        {projects.map((p, i) => (
+          <div key={p.id} data-reveal="up" data-delay={0.06 * i}>
+            <button
+              type="button"
+              onClick={() => setSelected(p)}
+              className="slip group relative flex h-full w-full flex-col px-6 pb-6 pt-8 text-left transition-[transform,rotate,box-shadow] duration-300 [rotate:var(--tilt)] hover:-translate-y-2 hover:[rotate:0deg] hover:shadow-[0_24px_40px_-18px_rgba(30,27,24,0.55)] scroll:h-[20.625rem] scroll:w-[280px]"
+              style={{ '--tilt': `${tilts[i % tilts.length]}deg` } as React.CSSProperties}
+            >
+              <Seal size={30} className="absolute -top-3 right-5">
+                {i + 1}
+              </Seal>
+              <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-gold-dark">{p.client}</p>
+              <h3 className="mb-3 mt-1 font-display text-2xl leading-tight text-ink transition-colors group-hover:text-vermilion">
+                {p.title}
+              </h3>
+              <p className="mb-4 text-sm leading-relaxed text-ink-soft">{p.description}</p>
+              <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-faint">
+                {p.technologies.slice(0, 3).map((t) => (
+                  <span key={t}>#{t.replace(/\s+/g, '')}</span>
+                ))}
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 font-display text-sm tracking-[0.14em] text-vermilion">
+                Read more
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <ProjectModal project={selected} onClose={close} />
     </section>
   );
 };

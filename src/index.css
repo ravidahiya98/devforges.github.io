@@ -2,133 +2,195 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Sumi-e handscroll theme.
+ * Textures are generated SVG noise (no image downloads). The desktop
+ * "scroll mode" query below must match SCROLL_MQ in
+ * src/components/stage/scrollMode.ts and the `scroll` screen in tailwind.config.js.
+ */
+
+:root {
+  --washi: #efe6cf;
+  --washi-deep: #e4d6b4;
+  --ink: #1e1b18;
+  --vermilion: #a8322d;
+  --gold: #b8924a;
+  --wood: #3b2418;
+
+  --frame-x: 0px;
+  --frame-y: 0px;
+  --band-h: 34px;
+  --nav-h: 64px;
+  --panel-w: 100vw;
+
+  /* fine paper grain */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .25 0 0 0 0 .14 .9 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* coarse mottling, like uneven pulp */
+  --tex-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .012' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .43 0 0 0 0 .22 .7 0 0 0 -.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  /* long wood grain */
+  --tex-wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='400'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .09' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .04 0 0 0 0 .02 1.2 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  /* repeating gold cloud border */
+  --tex-cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='34' viewBox='0 0 220 34'%3E%3Cg fill='none' stroke='%23B8924A' stroke-width='1.3' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M0 25H26c5 0 9-4 9-9a7 7 0 0 0-14 0 4 4 0 0 0 8 0'/%3E%3Cpath d='M44 25h14c0-9 9-13 15-9 3-7 15-8 18 1 6-3 13 2 11 8h18'/%3E%3Cpath d='M78 25c0-4 3-7 7-7M98 25c0-3 2-5 5-5'/%3E%3Cpath d='M120 25h26c5 0 9-4 9-9a7 7 0 0 0-14 0 4 4 0 0 0 8 0'/%3E%3Cpath d='M164 25h10c0-7 7-10 12-7 3-5 12-5 13 2 5-1 9 2 8 5h13'/%3E%3C/g%3E%3Cpath d='M0 7h220' stroke='%23B8924A' stroke-width='1' stroke-dasharray='1 7' opacity='.6'/%3E%3C/svg%3E");
+  /* small gold swirls for the lacquered rollers */
+  --tex-roller: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='160' viewBox='0 0 40 160'%3E%3Cg fill='none' stroke='%23D9B46A' stroke-width='1.2' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M6 40c6-8 18-8 20 0s-8 12-12 6 2-8 5-4'/%3E%3Cpath d='M16 52c8 2 16-2 18-8'/%3E%3Cpath d='M30 112c-6-8-18-8-20 0s8 12 12 6-2-8-5-4'/%3E%3Cpath d='M20 124c-8 2-16-2-18-8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  :root {
+    --frame-x: 72px;
+    --frame-y: 5vh;
+    --panel-w: calc(100vw - 2 * var(--frame-x));
+  }
+
+  /* Scale all rem-based type and spacing with the screen height, so each
+     panel's content fits the paper on shorter laptop screens too. */
+  html {
+    font-size: clamp(11px, 1.78vh, 16px);
+  }
+
+  /* The scroll progress line replaces the native scrollbar in scroll mode,
+     and hiding it keeps 100vw equal to the visible paper width. */
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    background: var(--washi);
   }
-  
+
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-    line-height: 1.6;
+    @apply font-sans text-ink bg-washi;
+    line-height: 1.65;
+    background-image: var(--tex-grain), var(--tex-mottle);
+  }
+
+  ::selection {
+    background: rgba(168, 50, 45, 0.22);
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--vermilion);
+    outline-offset: 3px;
   }
 }
 
-@layer utilities {
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+@layer components {
+  /* ---- Stage frame (desktop handscroll) ---- */
+  .wood-desk {
+    background-color: var(--wood);
+    background-image:
+      radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(10, 5, 2, 0.55) 100%),
+      var(--tex-wood),
+      linear-gradient(180deg, #4a2d1d, #33200f);
   }
 
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  .paper-sheet {
+    background-color: var(--washi);
+    box-shadow:
+      0 30px 60px -20px rgba(0, 0, 0, 0.6),
+      0 10px 20px -10px rgba(0, 0, 0, 0.5);
   }
 
-  @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-20px);
-    }
+  .paper-texture {
+    background-image: var(--tex-grain), var(--tex-mottle);
+    mix-blend-mode: multiply;
   }
 
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradient 3s ease infinite;
+  .cloud-band {
+    height: var(--band-h);
+    background-color: var(--washi-deep);
+    background-image: var(--tex-cloud);
+    background-repeat: repeat-x;
+    background-position: center;
+    border-top: 1px solid rgba(184, 146, 74, 0.45);
+    border-bottom: 1px solid rgba(184, 146, 74, 0.45);
   }
 
-  @keyframes gradient {
-    0% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-    100% {
-      background-position: 0% 50%;
-    }
+  .roller-body {
+    background-image:
+      var(--tex-roller),
+      linear-gradient(
+        90deg,
+        #2a120c 0%,
+        #6b2219 18%,
+        #a3402c 38%,
+        #c4614a 46%,
+        #8d2f21 62%,
+        #551a12 84%,
+        #2a120c 100%
+      );
+    background-repeat: repeat-y, no-repeat;
+    background-size: 100% 160px, 100% 100%;
+    box-shadow: 6px 0 14px -4px rgba(0, 0, 0, 0.55);
+  }
+
+  .roller-cap {
+    background: linear-gradient(90deg, #1c0f08, #5a3a26 35%, #7a5538 50%, #4a2e1d 70%, #1c0f08);
+    border-radius: 6px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ---- Panels ---- */
+  .panel {
+    @apply relative px-5 pb-20 pt-24 sm:px-10;
+  }
+
+  .kicker {
+    @apply font-deva text-gold-dark text-lg leading-none;
+  }
+
+  .panel-title {
+    @apply font-display text-ink text-4xl sm:text-5xl leading-tight;
+  }
+
+  .slip {
+    @apply bg-washi-light;
+    box-shadow:
+      0 1px 0 rgba(30, 27, 24, 0.06),
+      0 12px 24px -14px rgba(30, 27, 24, 0.45);
+  }
+
+  .vertical-text {
+    writing-mode: vertical-rl;
   }
 }
 
-/* Smooth scrolling for Safari */
-@supports (scroll-behavior: smooth) {
-  html {
-    scroll-behavior: smooth;
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .panel {
+    flex-shrink: 0;
+    width: var(--panel-w);
+    height: 100%;
+    padding: calc(var(--nav-h) + 12px) 72px 28px;
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #14b8a6, #3b82f6);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #0f766e, #2563eb);
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: #1f2937;
-}
-
-/* Focus styles for accessibility */
-button:focus,
-a:focus,
-input:focus,
-textarea:focus {
-  outline: 2px solid #14b8a6;
-  outline-offset: 2px;
-}
-
-/* Custom gradient text */
-.gradient-text {
-  background: linear-gradient(135deg, #14b8a6, #3b82f6, #6366f1);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Modal overlay */
-.modal-overlay {
-  backdrop-filter: blur(8px);
-}
-
-/* Hover glow effect */
-.glow-on-hover {
-  transition: all 0.3s ease;
-}
-
-.glow-on-hover:hover {
-  box-shadow: 0 0 20px rgba(20, 184, 166, 0.3);
-}
-
-/* Loading skeleton */
-.skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
-}
-
-@keyframes loading {
-  0% {
-    background-position: 200% 0;
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  /* Pixel floor keeps the long bullets to a few lines on short screens.
+     Doubled class beats the lg:grid-cols-3 utility. */
+  .exp-grid.exp-grid {
+    grid-template-columns: repeat(3, max(31rem, 480px));
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tassel {
+    transform-origin: 50% 0;
+    animation: tassel-sway 5s ease-in-out infinite;
+  }
+}
+
+@keyframes tassel-sway {
+  0%,
   100% {
-    background-position: -200% 0;
+    transform: rotate(-3deg);
   }
-}
-
-.dark .skeleton {
-  background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
-  background-size: 200% 100%;
+  50% {
+    transform: rotate(3deg);
+  }
 }

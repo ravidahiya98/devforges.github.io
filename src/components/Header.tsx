@@ -1,131 +1,127 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import { useDarkMode } from '../hooks/useDarkMode';
+import React, { useEffect, useState } from 'react';
+import { ScrollText, X } from 'lucide-react';
+import { useStage } from './stage/StageContext';
+import { RESUME_URL, type SectionId } from './stage/scrollMode';
+import { BrushUnderline, Seal } from './ink/Brush';
+
+type NavItem = { label: string; section?: SectionId; href?: string };
+
+const navItems: NavItem[] = [
+  { label: 'About', section: 'about' },
+  { label: 'Resume', href: RESUME_URL },
+  { label: 'Experience', section: 'experience' },
+  { label: 'Skills', section: 'skills' },
+  { label: 'Projects', section: 'projects' },
+  { label: 'Contact', section: 'contact' },
+];
+
+const linkClass =
+  'group relative px-1 py-1 font-display text-[0.9375rem] tracking-[0.16em] uppercase transition-colors duration-300';
+
+const NavLink: React.FC<{ item: NavItem; active: boolean; onNavigate: (id: SectionId) => void; className?: string }> = ({
+  item,
+  active,
+  onNavigate,
+  className = '',
+}) => {
+  const tone = active ? 'text-vermilion' : 'text-ink-soft hover:text-vermilion';
+  const underline = (
+    <BrushUnderline
+      drawn={active}
+      className="pointer-events-none absolute -bottom-1 left-0 h-2 w-full text-vermilion opacity-90 group-hover:[&_path]:![stroke-dashoffset:0]"
+    />
+  );
+
+  if (item.href) {
+    return (
+      <a href={item.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} ${tone} ${className}`}>
+        {item.label}
+        {underline}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => onNavigate(item.section!)}
+      aria-current={active ? 'true' : undefined}
+      className={`${linkClass} ${tone} ${className}`}
+    >
+      {item.label}
+      {underline}
+    </button>
+  );
+};
 
 const Header: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isDark, setIsDark] = useDarkMode();
+  const { active, scrollToSection } = useStage();
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
-  const navItems = [
-    { label: 'About', href: '#about' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Contact', href: '#contact' }
-  ];
-
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    }
+  const go = (id: SectionId) => {
+    setOpen(false);
+    scrollToSection(id);
   };
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      isScrolled 
-        ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-md shadow-lg' 
-        : 'bg-transparent'
-    }`}>
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            {/* <div className="flex-shrink-0">
-            <img
-              src="/Dev.jpeg"
-              alt="Logo"
-              className="h-10 w-10 rounded-full object-cover"
-            />
-            </div> */}
-            <div className="flex-shrink-0 flex items-center space-x-2">
-              <img
-              src="/Dev.jpeg" alt="DevForges Logo" className="h-10 w-10 rounded-full object-cover"
-              />
-              <button
-              onClick={() => scrollToSection('#hero')}
-              className="text-2xl font-bold text-gray-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-400 transition-colors duration-300"
-              >
-                DEVFORGES
-              </button>
-            </div>
+    <header
+      className="fixed inset-x-0 top-0 z-40 border-b border-gold/30 bg-washi/90 backdrop-blur-sm
+        scroll:absolute scroll:inset-x-[48px] scroll:top-[calc(14px_+_var(--band-h))] scroll:border-0 scroll:bg-transparent scroll:backdrop-blur-none"
+    >
+      <nav className="flex h-16 items-center justify-between px-5 scroll:px-0" aria-label="Main">
+        <button
+          type="button"
+          onClick={() => go('hero')}
+          className="flex items-center gap-3 transition-transform duration-300 hover:-rotate-3"
+          aria-label="Back to start"
+        >
+          <Seal size={40}>रवि</Seal>
+          <span className="font-display text-lg tracking-[0.2em] text-ink">DEVFORGES</span>
+        </button>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => scrollToSection(item.href)}
-                className="text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 px-3 py-2 rounded-md text-sm font-medium transition-colors duration-300"
-              >
-                {item.label}
-              </button>
-            ))}
-            
-            {/* Dark Mode Toggle */}
-            <button
-              onClick={() => setIsDark(!isDark)}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300"
-            >
-              {isDark ? (
-                <Sun className="h-5 w-5 text-yellow-500" />
-              ) : (
-                <Moon className="h-5 w-5 text-gray-700" />
-              )}
-            </button>
-          </div>
-
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center space-x-2">
-            <button
-              onClick={() => setIsDark(!isDark)}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300"
-            >
-              {isDark ? (
-                <Sun className="h-4 w-4 text-yellow-500" />
-              ) : (
-                <Moon className="h-4 w-4 text-gray-700 dark:text-gray-300" />
-              )}
-            </button>
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-300"
-            >
-              {isMenuOpen ? (
-                <X className="h-5 w-5 text-gray-700 dark:text-gray-300" />
-              ) : (
-                <Menu className="h-5 w-5 text-gray-700 dark:text-gray-300" />
-              )}
-            </button>
-          </div>
+        <div className="hidden items-center gap-7 lg:flex">
+          {navItems.map((item) => (
+            <NavLink key={item.label} item={item} active={item.section === active} onNavigate={go} />
+          ))}
         </div>
 
-        {/* Mobile Navigation */}
-        <div className={`md:hidden transition-all duration-300 ${
-          isMenuOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0'
-        } overflow-hidden`}>
-          <div className="py-4 space-y-2">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => scrollToSection(item.href)}
-                className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-teal-600 dark:hover:text-teal-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors duration-300"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="rounded-md p-2 text-ink-soft transition-colors hover:text-vermilion lg:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+        >
+          {open ? <X className="h-6 w-6" /> : <ScrollText className="h-6 w-6" />}
+        </button>
       </nav>
+
+      {/* Mobile drawer: a strip of paper that unrolls downward */}
+      <div
+        id="mobile-nav"
+        className={`overflow-hidden border-t border-gold/30 bg-washi-light transition-[max-height,opacity] duration-500 ease-out lg:hidden ${
+          open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+        }`}
+      >
+        <div className="flex flex-col gap-1 px-5 py-4">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.label}
+              item={item}
+              active={item.section === active}
+              onNavigate={go}
+              className="self-start py-2 text-base"
+            />
+          ))}
+        </div>
+      </div>
     </header>
   );
 };

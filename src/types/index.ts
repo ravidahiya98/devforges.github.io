@@ -1,8 +1,6 @@
-export interface Skill {
-  name: string;
-  level: number;
-  icon: string;
+export interface SkillGroup {
   category: string;
+  items: string[];
 }
 
 export interface Experience {
@@ -33,5 +31,5 @@ export interface Education {
 export interface Certification {
   name: string;
   issuer: string;
-  year: string;
+  year?: string;
 }

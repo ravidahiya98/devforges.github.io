@@ -1,158 +1,148 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, Download, Eye } from 'lucide-react';
-import { personalInfo } from '../data/portfolio';
-import Shuffle from './Shuffle';
+import React from 'react';
+import { ArrowDown, ArrowRight, Download } from 'lucide-react';
+import { highlights, personalInfo } from '../data/portfolio';
+import { useStage } from './stage/StageContext';
+import { RESUME_URL } from './stage/scrollMode';
+import { BrushButton, BrushUnderline } from './ink/Brush';
+
+// "Excellence in action" (Bhagavad Gita 2.50). Swap freely.
+const MOTTO = 'योगः कर्मसु कौशलम्';
+const MOTTO_SOURCE = 'Bhagavad Gita · 2.50';
+
+
+const InkSun: React.FC = () => (
+  <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
+    <circle cx="100" cy="100" r="88" fill="#A8322D" filter="url(#ink-bleed)" />
+    <circle cx="100" cy="100" r="88" fill="#7E2420" opacity="0.22" filter="url(#ink-bleed)" transform="translate(6 4) scale(0.94)" />
+  </svg>
+);
+
+const InkWash: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg viewBox="0 0 400 120" aria-hidden="true" className={className} preserveAspectRatio="none">
+    <ellipse cx="200" cy="70" rx="190" ry="36" fill="#1E1B18" opacity="0.12" filter="url(#ink-bleed)" />
+    <ellipse cx="170" cy="78" rx="120" ry="18" fill="#1E1B18" opacity="0.14" filter="url(#ink-bleed)" />
+  </svg>
+);
+
+const splatters = [
+  { top: '14%', left: '8%', size: 10 },
+  { top: '22%', left: '3%', size: 5 },
+  { top: '9%', left: '70%', size: 7 },
+  { top: '58%', left: '84%', size: 12 },
+  { top: '64%', left: '91%', size: 5 },
+];
 
 const Hero: React.FC = () => {
-  const [displayedText, setDisplayedText] = useState('');
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTyping, setIsTyping] = useState(true);
-
-  const fullText = personalInfo.name;
-
-  useEffect(() => {
-    if (currentIndex < fullText.length && isTyping) {
-      const timer = setTimeout(() => {
-        setDisplayedText(fullText.slice(0, currentIndex + 1));
-        setCurrentIndex(currentIndex + 1);
-      }, 150);
-      return () => clearTimeout(timer);
-    } else if (currentIndex >= fullText.length) {
-      setIsTyping(false);
-    }
-  }, [currentIndex, isTyping, fullText]);
-
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const { scrollToSection } = useStage();
 
   const handleDownloadResume = () => {
-    const link = document.createElement("a");
-    link.href = `${import.meta.env.BASE_URL}Ravi.pdf`; 
-    link.download = "Ravi_Kumar_Resume.pdf"; // rename when downloading
+    const link = document.createElement('a');
+    link.href = RESUME_URL;
+    link.download = 'Ravi_Kumar_CV.pdf';
     link.click();
   };
 
+  const [first, ...rest] = personalInfo.name.split(' ');
+
   return (
-    <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-teal-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
-      {/* Floating Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-4 h-4 bg-teal-400 rounded-full animate-bounce opacity-60"></div>
-        <div className="absolute top-3/4 right-1/4 w-6 h-6 bg-blue-400 rounded-full animate-pulse opacity-40"></div>
-        <div className="absolute bottom-1/4 left-1/3 w-8 h-8 border-2 border-teal-500 rotate-45 animate-spin opacity-30" style={{ animationDuration: '8s' }}></div>
-        <div className="absolute top-1/2 right-1/3 w-12 h-12 border border-blue-300 rounded-full animate-ping opacity-20"></div>
+    <section id="hero" className="panel flex flex-col items-center gap-10 scroll:flex-row scroll:gap-0">
+      {/* Motto, written vertically on desktop */}
+      <div
+        className="flex flex-col items-start gap-1 self-start scroll:h-full scroll:gap-3 scroll:flex-row-reverse scroll:items-start scroll:self-auto scroll:pr-6 scroll:pt-6"
+        data-intro
+      >
+        <p lang="sa" className="font-deva text-2xl leading-none text-gold-dark scroll:vertical-text scroll:text-[1.875rem] scroll:tracking-[0.12em]">
+          {MOTTO}
+        </p>
+        <p className="font-sans text-[0.6875rem] uppercase tracking-[0.25em] text-ink-faint scroll:vertical-text">
+          {MOTTO_SOURCE}
+        </p>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        <div className="max-w-4xl mx-auto">
-          {/* Profile Image */}
-          {/* <div className="mb-8 relative inline-block">
-            <div className="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-full bg-gradient-to-br from-teal-400 to-blue-600 p-1 animate-pulse">
-              <div className="w-full h-full bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center text-4xl font-bold text-gray-600 dark:text-gray-300">
-                {personalInfo.name.split(' ').map(n => n[0]).join('')}
-              </div>
-            </div>
-            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-teal-400 to-blue-600 opacity-20 animate-ping"></div>
-          </div> */}
-          <div className="mb-8 relative inline-block">
-            <div className="w-32 h-32 sm:w-40 sm:h-40 mx-auto rounded-full bg-gradient-to-br from-teal-400 to-blue-600 p-1 flex items-center justify-center animate-pulse">
-              <img 
-              src="/Ravi.jpeg" 
-              alt="Profile" 
-              className="w-full h-full rounded-full object-cover" />
-              </div>
-              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-teal-400 to-blue-600 opacity-20 animate-ping"></div>
-            </div>
-
-          {/* Name with Typewriter Effect
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold mb-4">
-            <span className="text-gray-900 dark:text-white">
-              {displayedText}
-              <span className="animate-pulse">|</span>
-            </span>
-          </h1> */}
-
-          {/* Name with Shuffle Effect */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold mb-4">
-            <span className="text-gray-900 dark:text-white">
-              <Shuffle
-                text={personalInfo.name} // Replace with your dynamic name
-                shuffleDirection="right"
-                duration={0.35}
-                animationMode="evenodd"
-                shuffleTimes={1}
-                ease="power3.out"
-                stagger={0.03}
-                threshold={0.1}
-                triggerOnce={true}
-                triggerOnHover={true}
-                respectReducedMotion={true}
-              />
-            </span>
-          </h1>
-
-          {/* Animated Title */}
-          <div className="mb-6">
-            <h2 className="text-xl sm:text-2xl lg:text-3xl font-medium bg-gradient-to-r from-teal-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent animate-pulse">
-              {personalInfo.title}
-            </h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mt-2">
-              {personalInfo.experience} • {personalInfo.location}
-            </p>
-          </div>
-
-          {/* Key Highlights */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 max-w-3xl mx-auto">
-            {[
-              "Microservices Architecture Expert",
-              "Java & Spring Boot Specialist", 
-              "High-Performance Systems"
-            ].map((highlight, index) => (
-              <div
-                key={highlight}
-                className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-lg p-4 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2"
-                style={{ animationDelay: `${index * 200}ms` }}
-              >
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  {highlight}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-            <button
-              onClick={() => scrollToSection('#projects')}
-              className="group bg-gradient-to-r from-teal-600 to-blue-600 hover:from-teal-700 hover:to-blue-700 text-white px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-2"
-            >
-              <Eye className="h-5 w-5" />
-              View My Work
-              <ChevronDown className="h-4 w-4 group-hover:translate-y-1 transition-transform" />
-            </button>
-            
-            <button
-              onClick={() => handleDownloadResume()}
-              className="group bg-white dark:bg-gray-800 text-gray-900 dark:text-white border-2 border-gray-300 dark:border-gray-600 hover:border-teal-600 dark:hover:border-teal-400 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center gap-2"
-            >
-              <Download className="h-5 w-5" />
-              Download Resume
-            </button>
-          </div>
-
-          {/* Scroll Indicator */}
-          <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <button
-              onClick={() => scrollToSection('#about')}
-              className="text-gray-600 dark:text-gray-400 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
-            >
-              <ChevronDown className="h-6 w-6" />
-            </button>
-          </div>
+      {/* Figure: sun, ink wash and the illustrated portrait */}
+      <div className="relative flex h-[56vh] max-h-[520px] w-full max-w-[420px] shrink-0 items-end justify-center scroll:h-full scroll:max-h-none scroll:w-[36%] scroll:max-w-[520px]">
+        <div className="absolute left-[6%] top-[4%] aspect-square w-[72%]" data-intro-pop>
+          <InkSun />
         </div>
+        {splatters.map((s, i) => (
+          <span
+            key={i}
+            data-intro-pop
+            className="absolute rounded-full bg-ink"
+            style={{ top: s.top, left: s.left, width: s.size, height: s.size, opacity: 0.75 }}
+          />
+        ))}
+        <InkWash className="absolute -bottom-2 left-1/2 h-24 w-[110%] -translate-x-1/2" />
+        <div data-sway className="relative h-full origin-bottom">
+          <img
+            src="/Subject.png"
+            alt={`Illustrated portrait of ${personalInfo.name}`}
+            data-intro-ink
+            className="relative h-full w-auto object-contain object-bottom mix-blend-multiply"
+            style={{ filter: 'saturate(0.72) sepia(0.22) contrast(1.06)' }}
+            width={656}
+            height={1146}
+          />
+        </div>
+      </div>
+
+      {/* Introduction */}
+      <div className="flex w-full max-w-xl flex-1 flex-col scroll:max-w-none scroll:pl-[4%]">
+        <p className="mb-2 font-sans text-lg font-light text-ink-soft" data-intro>
+          Namaste! I am
+        </p>
+        <h1 className="font-display leading-[1.05] text-ink">
+          <span className="block text-5xl uppercase sm:text-6xl scroll:text-[clamp(3rem,5vw,5rem)]" data-intro-wipe>
+            {first} <span className="text-ink">{rest.join(' ')}</span>
+          </span>
+          <span
+            className="mt-2 block text-2xl uppercase text-vermilion sm:text-3xl scroll:text-[clamp(1.5rem,2.4vw,2.4rem)]"
+            data-intro-wipe
+          >
+            {personalInfo.title}
+          </span>
+        </h1>
+        <BrushUnderline className="mt-3 h-3 w-48 text-ink" />
+        <p className="mt-5 max-w-md font-sans text-base text-ink-soft" data-intro>
+          {personalInfo.experience} {personalInfo.tagline} · {personalInfo.location}
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center gap-6" data-intro>
+          <BrushButton onClick={() => scrollToSection('projects')}>
+            View projects
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+          </BrushButton>
+          <button
+            type="button"
+            onClick={handleDownloadResume}
+            className="group inline-flex items-center gap-2 font-display text-lg tracking-[0.14em] text-vermilion transition-colors hover:text-vermilion-dark"
+          >
+            <Download className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            Resume
+          </button>
+        </div>
+      </div>
+
+      {/* Specialities, written vertically on the right edge */}
+      <ul
+        className="flex flex-wrap gap-x-4 gap-y-1 self-start font-display text-sm tracking-[0.2em] text-ink-faint scroll:h-full scroll:flex-col scroll:flex-nowrap scroll:items-center scroll:justify-center scroll:gap-6 scroll:self-auto scroll:pb-10 scroll:pl-6"
+        data-intro
+      >
+        {highlights.map((h) => (
+          <li key={h} className="uppercase scroll:vertical-text">
+            {h}
+          </li>
+        ))}
+      </ul>
+
+      <div
+        className="absolute bottom-6 right-8 hidden items-center gap-2 font-sans text-xs uppercase tracking-[0.3em] text-vermilion scroll:flex"
+        data-intro
+      >
+        Scroll <ArrowRight className="h-4 w-4 animate-pulse" />
+      </div>
+      <div className="flex items-center gap-2 font-sans text-xs uppercase tracking-[0.3em] text-vermilion scroll:hidden">
+        Scroll <ArrowDown className="h-4 w-4 animate-bounce" />
       </div>
     </section>
   );
