@@ -61,7 +61,7 @@ const Hero: React.FC = () => {
 
       {/* Figure: sun, ink wash and the illustrated portrait */}
       <div className="relative flex h-[56vh] max-h-[520px] w-full max-w-[420px] shrink-0 items-end justify-center scroll:h-full scroll:max-h-none scroll:w-[36%] scroll:max-w-[520px]">
-        <div className="absolute left-[6%] top-[4%] aspect-square w-[72%]" data-intro-pop>
+        <div className="absolute left-[6%] top-[4%] z-0 aspect-square w-[72%]" data-intro-sun>
           <InkSun />
         </div>
         {splatters.map((s, i) => (
@@ -73,7 +73,7 @@ const Hero: React.FC = () => {
           />
         ))}
         <InkWash className="absolute -bottom-2 left-1/2 h-24 w-[110%] -translate-x-1/2" />
-        <div data-sway className="relative h-full origin-bottom">
+        <div data-sway className="relative z-10 h-full origin-bottom">
           <img
             src="/Subject.png"
             alt={`Illustrated portrait of ${personalInfo.name}`}

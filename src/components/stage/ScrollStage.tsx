@@ -22,6 +22,7 @@ const prefersReducedMotion = () => !window.matchMedia(MOTION_MQ).matches;
  *   data-intro            fades up after the paper unrolls (hero)
  *   data-intro-wipe       brush wipe left→right on load
  *   data-intro-ink        ink bleeds in from blur on load
+ *   data-intro-sun        scales in first, before the portrait
  *   data-intro-pop        scales in on load
  *   data-sway             gentle idle sway after the intro
  *   data-reveal="up|ink|wipe|stamp|bar|draw|count"   on entering view
@@ -161,7 +162,10 @@ const ScrollStage: React.FC<{ header: React.ReactNode; children: React.ReactNode
               0,
             );
         }
+        // The sun is painted first; the portrait inks in over it once it has landed.
         intro
+          .from('[data-intro-sun]', { scale: 0, autoAlpha: 0, duration: 0.7, ease: 'back.out(1.8)' }, heroAt)
+          .from('[data-intro-pop]', { scale: 0, autoAlpha: 0, duration: 0.5, stagger: 0.07, ease: 'back.out(2.2)' }, heroAt + 0.35)
           .fromTo(
             '[data-intro-ink]',
             { autoAlpha: 0, filter: 'blur(14px)', clipPath: 'inset(100% 0% 0% 0%)' },
@@ -173,9 +177,8 @@ const ScrollStage: React.FC<{ header: React.ReactNode; children: React.ReactNode
               ease: 'power2.out',
               clearProps: 'filter',
             },
-            heroAt,
+            heroAt + 0.6,
           )
-          .from('[data-intro-pop]', { scale: 0, autoAlpha: 0, duration: 0.6, stagger: 0.07, ease: 'back.out(2.2)' }, heroAt + 0.2)
           .from('[data-intro]', { autoAlpha: 0, y: 26, duration: 0.8, stagger: 0.09, ease: 'power3.out' }, heroAt + 0.15)
           .fromTo(
             '[data-intro-wipe]',
