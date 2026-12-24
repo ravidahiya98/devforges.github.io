@@ -77,7 +77,7 @@ const Hero: React.FC = () => {
         <InkWash className="absolute -bottom-2 left-1/2 h-24 w-[110%] -translate-x-1/2" />
         <div data-sway className="relative z-10 h-full origin-bottom">
           <img
-            src="/Subject.png"
+            src="/Subject.webp"
             alt={`Illustrated portrait of ${personalInfo.name}`}
             data-intro-ink
             className="relative h-full w-auto object-contain object-bottom mix-blend-multiply"

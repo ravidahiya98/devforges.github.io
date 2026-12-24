@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   base: '/',
+  // Bundle these for the prerender step; Node can't load their module files directly.
+  ssr: { noExternal: ['gsap', '@gsap/react'] },
   optimizeDeps: {
     exclude: ['lucide-react'],
   },
