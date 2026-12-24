@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowDown, ArrowRight, Download } from 'lucide-react';
+import { trackClick } from '../analytics';
 import { highlights, personalInfo } from '../data/portfolio';
 import { useStage } from './stage/StageContext';
 import { RESUME_URL } from './stage/scrollMode';
@@ -40,6 +41,7 @@ const Hero: React.FC = () => {
     link.href = RESUME_URL;
     link.download = 'Ravi_Kumar_CV.pdf';
     link.click();
+    trackClick('resume-download', 'Resume downloaded');
   };
 
   const [first, ...rest] = personalInfo.name.split(' ');

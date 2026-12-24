@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollText, X } from 'lucide-react';
+import { trackClick } from '../analytics';
 import { useStage } from './stage/StageContext';
 import { RESUME_URL, type SectionId } from './stage/scrollMode';
 import { BrushUnderline, Seal } from './ink/Brush';
@@ -34,7 +35,13 @@ const NavLink: React.FC<{ item: NavItem; active: boolean; onNavigate: (id: Secti
 
   if (item.href) {
     return (
-      <a href={item.href} target="_blank" rel="noopener noreferrer" className={`${linkClass} ${tone} ${className}`}>
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackClick('resume-open', 'Resume opened from menu')}
+        className={`${linkClass} ${tone} ${className}`}
+      >
         {item.label}
         {underline}
       </a>

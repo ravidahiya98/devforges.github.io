@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpRight, X } from 'lucide-react';
+import { trackClick } from '../analytics';
 import { projects } from '../data/portfolio';
 import type { Project } from '../types';
 import { InkHeading, Seal } from './ink/Brush';
@@ -104,7 +105,10 @@ const Projects: React.FC = () => {
           <div key={p.id} data-reveal="up" data-delay={0.06 * i}>
             <button
               type="button"
-              onClick={() => setSelected(p)}
+              onClick={() => {
+                setSelected(p);
+                trackClick(`project/${p.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}`, p.title);
+              }}
               className="slip group relative flex h-full w-full flex-col px-6 pb-6 pt-8 text-left transition-[transform,rotate,box-shadow] duration-300 [rotate:var(--tilt)] hover:-translate-y-2 hover:[rotate:0deg] hover:shadow-[0_24px_40px_-18px_rgba(30,27,24,0.55)] scroll:h-[20.625rem] scroll:w-[280px]"
               style={{ '--tilt': `${tilts[i % tilts.length]}deg` } as React.CSSProperties}
             >
