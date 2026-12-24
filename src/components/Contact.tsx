@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { Github, Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { personalInfo } from '../data/portfolio';
 import { BrushButton, InkHeading } from './ink/Brush';
 
@@ -7,6 +7,7 @@ const contactInfo = [
   { icon: Mail, label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
   { icon: Phone, label: 'Phone', value: personalInfo.phone, href: `tel:${personalInfo.phone.replace(/\s+/g, '')}` },
   { icon: Linkedin, label: 'LinkedIn', value: personalInfo.linkedin, href: `https://linkedin.com/in/${personalInfo.linkedin}` },
+  { icon: Github, label: 'GitHub', value: personalInfo.github, href: `https://github.com/${personalInfo.github}` },
   { icon: MapPin, label: 'Location', value: personalInfo.location },
 ];
 

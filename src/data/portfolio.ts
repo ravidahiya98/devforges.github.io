@@ -9,6 +9,7 @@ export const personalInfo = {
   phone: "+91 8295026938",
   email: "k.ravidahiya98@gmail.com",
   linkedin: "ravi-kumar-dahiya",
+  github: "ravidahiya98",
   website: "https://devforges.com/",
   tagline: "building scalable, secure systems across fintech, fraud prevention and digital identity",
   summary:

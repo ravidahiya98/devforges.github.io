@@ -6,7 +6,7 @@ import { certifications, education, experience, personalInfo, skillGroups } from
 
 const SITE = 'https://devforges.com/';
 const LINKEDIN = `https://www.linkedin.com/in/${personalInfo.linkedin}`;
-const GITHUB = 'https://github.com/ravidahiya98';
+const GITHUB = `https://github.com/${personalInfo.github}`;
 
 /** Facts about you in the schema.org format search engines read. Built from portfolio.ts. */
 const structuredData = {
