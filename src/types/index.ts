@@ -1,6 +1,7 @@
 export interface SkillGroup {
   category: string;
   items: string[];
+  wide?: boolean; // spans two columns on desktop
 }
 
 export interface Experience {

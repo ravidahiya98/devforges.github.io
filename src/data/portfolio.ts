@@ -12,10 +12,10 @@ export const personalInfo = {
   website: "https://devforges.com/",
   tagline: "building scalable, secure systems across fintech, fraud prevention and digital identity",
   summary:
-    "Senior Software Engineer with 5+ years of experience building scalable, secure systems across fintech, fraud prevention, and digital identity using Java, Spring Boot, and microservices. Currently building features for a 3-D Secure (3DS) fraud-prevention platform used by major banks, with experience in full-stack delivery, test automation, production support, solution design, and client communication. Led monolith-to-microservices migrations and designed event-driven systems."
+    "Senior Software Engineer with 5+ years of experience building scalable, secure systems across fintech, fraud prevention, and digital identity using Java, Spring Boot, and microservices. Currently building a 3-D Secure (3DS) fraud-prevention platform with an AI-powered risk engine, used by major banks. Designs AI agents and multi-agent workflows with LLMs, MCP, RAG and GitHub Copilot custom agents to automate development, testing and production support. Led monolith-to-microservices migrations and designed event-driven systems."
 };
 
-export const highlights = ["Fraud prevention", "Java & Spring Boot", "Microservices"];
+export const highlights = ["Java & Spring Boot", "Microservices", "Agentic AI"];
 
 export const achievements = [
   { label: "Scalability improvement from microservices migration", value: 40, suffix: "%" },
@@ -27,14 +27,20 @@ export const achievements = [
 export const skillGroups: SkillGroup[] = [
   {
     category: "Programming",
-    items: ["Java", "Spring Boot", "Spring Framework", "Core Spring", "JPA", "Hibernate", "REST", "Microservices", "OOP", "AI/ML", "Angular", "HTML/CSS"]
+    items: ["Java", "Spring Boot", "Spring Framework", "Core Spring", "JPA", "Hibernate", "REST", "Microservices", "OOP", "Angular", "HTML/CSS"]
   },
-  { category: "Testing", items: ["Unit Testing", "Mockito", "JUnit 5", "Test Automation"] },
+  {
+    category: "AI / GenAI",
+    wide: true,
+    items: ["Generative AI", "LLMs", "AI Agents", "Multi-Agent Systems", "Agentic Workflows", "MCP", "LangGraph", "LangChain", "RAG", "Qdrant", "Neo4j", "Prompt Engineering", "Context Engineering", "GitHub Copilot Custom Agents", "Ollama", "vLLM", "AI/ML Risk Scoring"]
+  },
+  { category: "Testing", items: ["Unit Testing", "Mockito", "JUnit 5", "Test Automation", "AI-assisted Test Generation"] },
   { category: "Tools & Frameworks", items: ["Maven", "RabbitMQ", "Postman", "Apache NiFi"] },
   { category: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "Oracle SQL", "Database Management"] },
   { category: "CI/CD", items: ["DevOps", "Git", "Jenkins", "Docker", "Kubernetes", "JIRA", "Cloud Technologies"] },
   {
     category: "Beyond code",
+    wide: true,
     items: ["Leadership", "Documentation", "Agile", "Product Management", "CSPO", "Fraud Detection", "EMV 3-D Secure", "Production Support / On-call", "Event Management", "Continuous Improvement"]
   }
 ];
@@ -49,6 +55,9 @@ export const experience: Experience[] = [
       "Develop and enhance Outseer 3-D Secure (3DS), a fraud prevention and detection platform that authenticates online card payments for many banks and financial institutions",
       "Delivered client-specific features for major banking clients, including Lloyds and Barclays, from requirements to production-ready releases",
       "Built enhancements across UI and backend services, delivering features end to end from design through deployment",
+      "Integrated machine-learning risk scores from the Outseer Risk Engine into real-time decisions: frictionless or step-up challenge",
+      "Designed a multi-agent AI coding assistant for the 3DS codebase with Copilot custom agents, MCP servers, local LLMs, RAG and LangGraph",
+      "Built agentic workflows that generate test cases, triage regression failures and draft root-cause summaries from logs",
       "Own and maintain the automation test suites, adding coverage for new features and keeping regression runs stable before releases",
       "Provide application support and on-call coverage for Severity 1 production issues, finding root causes and restoring service quickly"
     ]
@@ -61,9 +70,11 @@ export const experience: Experience[] = [
     achievements: [
       "Defined the solution architecture for migrating a legacy monolith to domain-driven microservices, improving scalability by 40% and cutting deployment cycle time by 30%",
       "Led a team of 6 engineers through requirement analysis and solution design, reducing technical debt by 25%",
-      "Designed a centralized Access Management service for authentication and authorization across distributed services",
+      "Added LLM-generated, personalised campaign messages to CPASS, with prompt templates and guardrails for brand and compliance checks",
+      "Built AI agents that generate API contract tests, summarise delivery failures and answer support queries with RAG",
+      "Designed a centralized Access Management service for distributed services",
       "Implemented secure SSO with Okta: 99.9% authentication success and 35% fewer login-related production incidents",
-      "Developed standardized API contracts and reusable backend components to speed up onboarding of new microservices",
+      "Standardized API contracts and reusable components to speed up onboarding of new microservices",
       "Set up Jenkins CI/CD pipelines, performance baselines and production monitoring with DevOps and QA, reducing post-release defects by 18%",
       "Optimized SQL queries and tuned backend performance to support increased traffic"
     ]
@@ -85,10 +96,24 @@ export const experience: Experience[] = [
 export const projects: Project[] = [
   {
     id: 1,
+    title: "Agentic AI Coding Assistant",
+    client: "Outseer",
+    description:
+      "GitHub Copilot custom agents and sub-agents backed by local MCP servers for code context, API contracts and architecture graphs.",
+    technologies: ["Agentic AI", "MCP", "RAG", "LangGraph", "Qdrant", "Ollama", "vLLM", "GitHub Copilot"],
+    impact: "Tiered context and per-agent tool subsetting keep token use low.",
+    features: [
+      "Local MCP servers that expose code structure, OpenAPI contracts and architecture graphs",
+      "Vector search over the codebase with Qdrant (RAG)",
+      "LangGraph orchestration with local LLM inference"
+    ]
+  },
+  {
+    id: 2,
     title: "3-D Secure (3DS)",
     client: "Outseer",
     description:
-      "An EMV® 3-D Secure Access Control Server that combines consortium intelligence from the Outseer Global Data Network with advanced analytics to assess transaction risk.",
+      "An EMV® 3-D Secure Access Control Server that uses the Outseer Global Data Network and advanced analytics to assess transaction risk.",
     technologies: ["Java", "Spring Boot", "Angular", "Test Automation", "Fraud Detection"],
     impact:
       "Handles over a billion transactions a year across Visa Secure, Mastercard Identity Check, American Express SafeKey and other card programs, with over 95% transaction success and over 98.5% fraud detection.",
@@ -99,16 +124,16 @@ export const projects: Project[] = [
     ]
   },
   {
-    id: 2,
+    id: 3,
     title: "Campaign Processing as a Service (CPASS)",
     client: "Liberty Latin America",
     description:
-      "Paytm's campaign platform for running large-scale customer campaigns across WhatsApp, SMS, email and push notifications.",
-    technologies: ["Java", "Spring Boot", "Microservices", "REST APIs"],
+      "Paytm's platform for large campaigns across WhatsApp, SMS, email and push, with AI-generated personalised content.",
+    technologies: ["Java", "Spring Boot", "LLMs", "Microservices", "REST APIs"],
     impact: "Improved delivery reliability, reduced operational effort and drove higher customer engagement."
   },
   {
-    id: 3,
+    id: 4,
     title: "Data Decryption Utility",
     client: "MASCOM",
     description:
@@ -117,7 +142,7 @@ export const projects: Project[] = [
     features: ["Swift decryption of large datasets", "Secure document handling", "Batch processing"]
   },
   {
-    id: 4,
+    id: 5,
     title: "Consistency Tool",
     client: "MXGA",
     description:
@@ -126,7 +151,7 @@ export const projects: Project[] = [
     impact: "Ensured data integrity and efficient processing of large datasets."
   },
   {
-    id: 5,
+    id: 6,
     title: "IdManage",
     client: "IDEMIA",
     description:
@@ -135,7 +160,7 @@ export const projects: Project[] = [
     features: ["End-to-end digital identity lifecycle management", "Secure, efficient operations"]
   },
   {
-    id: 6,
+    id: 7,
     title: "Biometric Recognition System (IBRS)",
     client: "IDEMIA",
     description:

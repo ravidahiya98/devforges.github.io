@@ -13,7 +13,11 @@ const Skills: React.FC = () => (
 
     <div className="grid gap-x-12 gap-y-7 sm:grid-cols-2 scroll:grid-cols-3">
       {skillGroups.map((group, g) => (
-        <section key={group.category} aria-labelledby={`skills-${g}`}>
+        <section
+          key={group.category}
+          aria-labelledby={`skills-${g}`}
+          className={group.wide ? 'scroll:col-span-2' : undefined}
+        >
           <h3 id={`skills-${g}`} className="font-display text-xl text-vermilion" data-reveal="up" data-delay={0.06 * g}>
             {group.category}
           </h3>
